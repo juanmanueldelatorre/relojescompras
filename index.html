@@ -1339,7 +1339,23 @@ body{margin:0;min-height:100vh}
 main.cp-solo{padding:26px 30px 40px!important;max-width:1400px;margin:0 auto}
 #cp[hidden]{display:block!important}
 </style>
-<style>#cp .cpfpw,.rbox .cpfpw{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.cpfp{display:inline-block;padding:4px 9px;border:1px solid #1b4466;border-radius:14px;background:#011a2d;font-size:12px;color:#dfe8f1}.cpfp b{color:#fff;margin-right:4px}</style><style>.cpin{display:block}.cpin b{color:#e8eef9;margin-right:4px}.cpx{display:block;margin-top:6px;padding:6px 10px;border:1px solid #5c4a0e;border-left:3px solid #fbbf24;border-radius:6px;background:#2a1e05;color:#fde68a;font-size:12.5px}.cpx b{color:#fbbf24;margin-right:4px}</style></head><body class="sg-auth">
+<style>#cp .cpfpw,.rbox .cpfpw{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.cpfp{display:inline-block;padding:4px 9px;border:1px solid #1b4466;border-radius:14px;background:#011a2d;font-size:12px;color:#dfe8f1}.cpfp b{color:#fff;margin-right:4px}</style><style>.cpin{display:block}.cpin b{color:#e8eef9;margin-right:4px}.cpx{display:block;margin-top:6px;padding:6px 10px;border:1px solid #5c4a0e;border-left:3px solid #fbbf24;border-radius:6px;background:#2a1e05;color:#fde68a;font-size:12.5px}.cpx b{color:#fbbf24;margin-right:4px}</style><style>
+.cptabs{display:flex;gap:4px;margin:18px 0 0;border-bottom:1px solid #1b4466}
+.cptabs button{all:unset;cursor:pointer;padding:10px 16px;font:700 13px var(--ui-font,'Archivo',sans-serif);letter-spacing:.06em;text-transform:uppercase;color:#8ea2bd;border-bottom:3px solid transparent;margin-bottom:-1px}
+.cptabs button small{font-size:11px;color:#5f7593;margin-left:4px}
+.cptabs button:hover{color:#e8eef9}.cptabs button.on{color:#fff;border-bottom-color:#1692f6}
+.cptabs button:focus-visible{outline:2px solid #1692f6;outline-offset:2px}
+.cptp{padding-top:14px}.cptp[hidden]{display:none}
+.cptools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.cpq{flex:0 1 320px;height:36px;padding:0 12px;border:1px solid #1b4466;border-radius:6px;background:#011221;color:#fff;font:500 14px var(--ui-font,'Archivo',sans-serif)}
+.cpq:focus{outline:none;border-color:#1692f6}
+.cpn,.cpsub,.cpnote{color:#8ea2bd;font-size:12px;margin:0}.cpnote{margin-top:8px}.cpsub{margin-bottom:8px}
+.cpe{color:#8ea2bd}
+.cpprov td:first-child,.cpprov th:first-child{position:sticky;left:0;background:#021a2e;z-index:1;min-width:220px}
+.cpprov .cpm{color:#8ea2bd}
+.cpbar{display:inline-block;width:60px;height:6px;margin-right:6px;border-radius:3px;background:#0e3253;vertical-align:middle;overflow:hidden}.cpbar i{display:block;height:100%;background:#1692f6}
+.rbox .rmt.cpv{max-height:46vh;overflow:auto}
+</style></head><body class="sg-auth">
 <main class="cp-solo">
 <span class="ui-eyebrow">Económico</span>
 <section id="cp">
@@ -1387,12 +1403,14 @@ function hist(d,per){const C=D0().meses,vs=C.map(c=>d.m[c]),mx=Math.max(...vs,d.
   `<text x="${x}" y="${H-3}" fill="${on?'#e8eef9':'#5f7593'}" font-size="8" text-anchor="middle">${MN[+c.slice(4)-1][0].toUpperCase()}</text></g>`});
  if(d.lim!=null)s+=`<line x1="0" x2="${W}" y1="${y(d.lim)}" y2="${y(d.lim)}" stroke="#fff" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>`;
  return s+'</svg>'}
-function provT(d){if(!d.prov||!d.prov.length)return'';const C=D0().meses,L=C;
- return`<div class="pv rmt cpv"><h3>Proveedores <small>· del Excel (columna E), millones de $ · ${d.prov.length} proveedores, de mayor a menor monto · mes según la fecha de pago · * mes en curso</small></h3><table><thead><tr><th>Proveedor</th>${L.map(c=>`<th>${lab(c)}${par(c)?'*':''}</th>`).join('')}<th>Total</th></tr></thead><tbody>${d.prov.map(p=>`<tr><td>${esc(p.n)}</td>${L.map(c=>`<td>${p.m[c]?nf(p.m[c],2):'—'}</td>`).join('')}<td>${nf(C.reduce((a,c)=>a+(p.m[c]||0),0),2)}</td></tr>`).join('')}</tbody></table></div>`}
+function provT(d,per){if(!d.prov||!d.prov.length)return'<p class="cpe">Sin proveedores.</p>';const C=D0().meses,T=p=>C.reduce((a,c)=>a+(p.m[c]||0),0),G=d.prov.reduce((a,p)=>a+T(p),0);
+ return`<div class="cptools"><input type="search" class="cpq" placeholder="Buscar proveedor…" aria-label="Buscar proveedor"><span class="cpn">${d.prov.length} proveedores · de mayor a menor</span></div>
+ <div class="rmt cpv"><table class="cpprov"><thead><tr><th>Proveedor</th><th>${lab(per)}${fLab(per)?'*':''}</th><th>Total</th><th>% del rubro</th>${C.map(c=>`<th class="cpm">${lab(c)}</th>`).join('')}</tr></thead><tbody>${d.prov.map(p=>{const t=T(p);return`<tr data-n="${esc(p.n.toLowerCase())}"><td>${esc(p.n)}</td><td><b>${p.m[per]?nf(p.m[per],2):'—'}</b></td><td>${nf(t,2)}</td><td><span class="cpbar"><i style="width:${G?Math.max(2,t/G*100):0}%"></i></span>${G?nf(t/G*100,1):0}%</td>${C.map(c=>`<td class="cpm">${p.m[c]?nf(p.m[c],2):'—'}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
+ <p class="cpnote">Millones de $ · mes según la fecha de pago · ${lab(per)} = mes elegido · las columnas de la derecha muestran cada mes.</p>`}
 function fpT(d,per){if(!d.fp)return'';const C=D0().meses,MS=[...new Set(C.flatMap(c=>Object.keys(d.fp[c]||{})))].sort((a,b)=>C.reduce((s,c)=>s+((d.fp[c]||{})[b]||0),0)-C.reduce((s,c)=>s+((d.fp[c]||{})[a]||0),0));if(!MS.length)return'';
  const x=d.fp[per]||{},tp=Object.values(x).reduce((a,b)=>a+b,0);
  const resumen=Object.entries(x).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="cpfp"><b>${esc(k)}</b> $ ${nf(v,1)} M${tp?` · ${nf(v/tp*100,0)}%`:''}</span>`).join('')||'<span class="cpfp">sin pagos en el mes</span>';
- return`<div class="pv rmt cpv"><h3>Forma de pago <small>· del Excel CUB_PAV, millones de $ · ${lab(per)}${fLab(per)}</small></h3><div class="cpfpw">${resumen}</div><table><thead><tr><th>Forma de pago</th>${C.map(c=>`<th>${lab(c)}${par(c)?'*':fut(c)?'°':''}</th>`).join('')}<th>Total</th></tr></thead><tbody>${MS.map(m=>`<tr><td>${esc(m)}</td>${C.map(c=>{const v=(d.fp[c]||{})[m];return`<td>${v?nf(v,2):'—'}</td>`}).join('')}<td>${nf(C.reduce((a,c)=>a+((d.fp[c]||{})[m]||0),0),2)}</td></tr>`).join('')}</tbody></table><p style="color:#8ea2bd;font-size:12px;margin:6px 0 0">* mes en curso · ° a pagar (cheques con fecha futura)</p></div>`}
+ return`<p class="cpsub">${lab(per)}${fLab(per)} · millones de $ · del Excel CUB_PAV</p><div class="cpfpw">${resumen}</div><div class="rmt cpv"><table><thead><tr><th>Forma de pago</th>${C.map(c=>`<th>${lab(c)}${par(c)?'*':fut(c)?'°':''}</th>`).join('')}<th>Total</th></tr></thead><tbody>${MS.map(m=>`<tr><td>${esc(m)}</td>${C.map(c=>{const v=(d.fp[c]||{})[m];return`<td>${v?nf(v,2):'—'}</td>`}).join('')}<td>${nf(C.reduce((a,c)=>a+((d.fp[c]||{})[m]||0),0),2)}</td></tr>`).join('')}</tbody></table></div><p class="cpnote">* mes en curso · ° a pagar (cheques con fecha futura)</p>`}
 function detalle(k){const D=D0(),d=D.r.find(x=>x.k===k);if(!d||!d.ok)return;const per=SEL[k]||defPer(),[g,col]=reloj(d,per),C=D.meses,lim=d.lim,avg=prom(d),VT=D.ventas||{};
  const vs=C.map(c=>d.m[c]),mx=Math.max(...vs,lim||0)*1.15||1,mn=Math.min(0,...vs)*1.15,W=900,H=300,L=46,R=10,T=26,B=30,st=(W-L-R)/C.length,bw=st*.6,y=q=>T+(H-T-B)*(mx-q)/(mx-mn);
  let ch=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${d.t} por mes"><line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="#1d3d66"/>`;
@@ -1407,8 +1425,15 @@ function detalle(k){const D=D0(),d=D.r.find(x=>x.k===k);if(!d||!d.ok)return;cons
  <div class="rmg"><div class="rmw">${g}<div class="rv" style="color:${col}">${M(d.m[per])}</div><div class="rp">${lab(per)}${fLab(per)}</div></div>
  <div class="rmk"><div><span>Límite mensual</span><b>${lim==null?'a definir':M(lim)}</b></div><div><span>Promedio mensual (meses completos)</span><b>${M(avg)}</b></div><div><span>Total ${YR()} (pagado + a pagar)</span><b>${M(tot(d))}</b></div><div><span>% sobre ventas · ${lab(per)}</span><b>${d.pct&&d.pct[per]!=null?nf(d.pct[per],2)+'%':'sin ventas de ese mes'}</b></div></div></div>
  <div class="rmc">${ch}</div>
- <div class="rmt"><table><thead><tr><th>Mes</th><th>${esc(d.t)} $M</th><th>Ventas $M</th><th>% sobre ventas</th>${lim==null?'':'<th>vs límite $M</th>'}</tr></thead><tbody>${rows}</tbody></table></div>${fpT(d,per)}${provT(d)}`;
+ <div class="cptabs" role="tablist" aria-label="Detalle"><button type="button" role="tab" data-t="mes">Mes</button><button type="button" role="tab" data-t="prov">Proveedores <small>${d.prov?d.prov.length:0}</small></button><button type="button" role="tab" data-t="fp">Forma de pago</button></div>
+ <div class="cptp" data-p="mes" role="tabpanel"><div class="rmt"><table><thead><tr><th>Mes</th><th>${esc(d.t)} $M</th><th>Ventas $M</th><th>% sobre ventas</th>${lim==null?'':'<th>vs límite $M</th>'}</tr></thead><tbody>${rows}</tbody></table></div></div>
+ <div class="cptp" data-p="prov" role="tabpanel">${provT(d,per)}</div>
+ <div class="cptp" data-p="fp" role="tabpanel">${fpT(d,per)||'<p class="cpe">Sin datos de forma de pago.</p>'}</div>`;
+ const MB=$e('cpModB'),sel=t=>{TAB=t;MB.querySelectorAll('.cptabs [data-t]').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});MB.querySelectorAll('.cptp').forEach(p=>p.hidden=p.dataset.p!==t)};
+ MB.querySelectorAll('.cptabs [data-t]').forEach(b=>b.onclick=()=>sel(b.dataset.t));sel(TAB);
+ const q=MB.querySelector('.cpq');if(q)q.oninput=()=>{const v=q.value.trim().toLowerCase();MB.querySelectorAll('.cpprov tbody tr').forEach(r=>r.hidden=v&&!r.dataset.n.includes(v))};
  $e('cpMod').hidden=false;$e('cpModX').focus()}
+let TAB='mes';
 function cerrar(){$e('cpMod').hidden=true}
 $e('cpModX').onclick=cerrar;$e('cpMod').onclick=e=>{if(e.target.id==='cpMod')cerrar()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$e('cpMod').hidden)cerrar()});
 function render(){const D=D0(),host=$e('cpRel');

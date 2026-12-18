@@ -1525,7 +1525,7 @@ for(const record of readAvailability()){
  const date=record.date.replace(/-/g,'');
  if(!localAvailability.has(date))localAvailability.set(date,record.total);
 }
-let DISP={};const dpBuild=()=>{DISP=Object.assign({},DISP_BASE,DP_LOC.set);DP_LOC.del.forEach(d=>{if(!(d in DP_LOC.set))delete DISP[d]});for(const [d,total] of localAvailability)DISP[d]=total};dpBuild();
+let DISP={};const dpBuild=()=>{DISP=Object.assign({},DISP_BASE,DP_LOC.set);DP_LOC.del.forEach(d=>{if(!(d in DP_LOC.set))delete DISP[d]});for(const [d,total] of localAvailability)DISP[d]=total;Object.assign(DISP,DISP_BASE)/* lo cargado del PDF del flujo manda */};dpBuild();
 const dpSave=()=>{try{localStorage.setItem('segrup.disp.v2',JSON.stringify(DP_LOC))}catch(e){}};
 const dpPending=()=>Object.keys(DP_LOC.set).filter(d=>DISP_BASE[d]!==DP_LOC.set[d]).length+DP_LOC.del.filter(d=>d in DISP_BASE&&!(d in DP_LOC.set)).length;
 const dpNum=s=>{s=String(s).replace(/[$\s]/g,'').replace(/^\((.*)\)$/,'-$1');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if((s.match(/\./g)||[]).length>1||/\.\d{3}$/.test(s))s=s.replace(/\./g,'');return +s};
@@ -2433,7 +2433,7 @@ function applyChartsLocal(){/* sin base compartida, igual se refleja en este nav
 /* ---------- Disponibilidad real en la base compartida ---------- */
 let DREM={};
 function dispRebuild(){const D=Object.assign({},DISP_BASE);for(const d in DREM){if(DREM[d]==null)delete D[d];else D[d]=DREM[d]}
-  for(const d in DP_LOC.set)D[d]=DP_LOC.set[d];DP_LOC.del.forEach(d=>{if(!(d in DP_LOC.set))delete D[d]});for(const [d,total] of localAvailability)D[d]=total;DISP=D}
+  for(const d in DP_LOC.set)D[d]=DP_LOC.set[d];DP_LOC.del.forEach(d=>{if(!(d in DP_LOC.set))delete D[d]});for(const [d,total] of localAvailability)D[d]=total;Object.assign(D,DISP_BASE)/* lo cargado del PDF del flujo manda */;DISP=D}
 const dpLocPend=()=>Object.keys(DP_LOC.set).length+DP_LOC.del.length;
 function dispMigrar(){/* desactivado: los saldos quedan guardados en esta computadora */
   return;const ops=[];
